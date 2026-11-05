@@ -57,7 +57,10 @@ download_adress <- function(links){
   if (isFALSE(dir.exists(dest_dir))) { dir.create(dest_dir,
                                                   recursive = T,
                                                   showWarnings = FALSE) }
-  write.csv2(temp_dt, file = paste0(dest_dir,gsub(".zip",".csv",basename(links))), row.names = F)
+  write.csv2(temp_dt, 
+    file = paste0(dest_dir,gsub(".zip",".csv",basename(links))), 
+    row.names = F
+  )
 
   # save in .parquet
   # create dir if it has not been created already
