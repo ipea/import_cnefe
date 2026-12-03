@@ -1,11 +1,11 @@
 #' Clean and save the CNEFE files of one state
 #'
 #' Unzips each raw file of a UF (2010, 2022 arquivos, 2022 coordenadas), reads
-#' it, standardizes column names and writes it to `data/{csv,parquet}/{year}/{file}/`.
+#' it, standardizes column names and writes it to `data/parquet/{year}/{file}/`.
 #'
 #' @param abbrev_uf Two-letter state abbreviation, e.g. `"AC"`.
 #' @param zip_paths Character vector of raw zip paths (`data_raw/{year}/{file}/{UF}/*.zip`).
-#' @return Character vector with the paths of the written csv and parquet files.
+#' @return Character vector with the paths of the written parquet files.
 clean_save <- function(abbrev_uf, zip_paths){
 
   # select the zips of this UF by their folder name (never grepl on full paths)
@@ -73,19 +73,31 @@ clean_save_one_zip <- function(raw_zip_path, abbrev_uf){
     }
   }
 
-  # save in .csv and .parquet
+  # save as .parquet (csv output dropped 2026-12-03)
   out_name <- sub("\\.zip$", "", basename(raw_zip_path))
-  csv_path <- paste0("./data/csv/", year, "/", file, "/", out_name, ".csv")
   parquet_path <- paste0("./data/parquet/", year, "/", file, "/", out_name, ".parquet")
-  dir.create(dirname(csv_path), recursive = TRUE, showWarnings = FALSE)
   dir.create(dirname(parquet_path), recursive = TRUE, showWarnings = FALSE)
-  data.table::fwrite(temp_dt, file = csv_path, row.names = FALSE)
   arrow::write_parquet(temp_dt, parquet_path)
 
   rm(temp_dt); gc()
-  return(c(csv_path, parquet_path))
+  return(parquet_path)
 }
 
+
+#' Carry 60 minutes into the degrees of a "DD MM SS.SSSS H" coordinate
+#'
+#' A few 2010 coordinates have 60 minutes (e.g. `"01 60 0.0000 S"`), which parzer
+#' (>= 0.6) rejects. They are rewritten as one more degree and 0 minutes
+#' (`"02 00 0.0000 S"`). Other values are returned unchanged.
+#'
+#' @param x Character vector of raw DMS coordinates.
+#' @return `x` with 60-minute values carried.
+carry_60_minutes <- function(x){
+  idx <- grepl("^\\d+\\s+60\\s+", x)
+  deg <- as.integer(sub("^(\\d+).*$", "\\1", x[idx]))
+  x[idx] <- paste0(sprintf("%02d", deg + 1L), " 00 ", sub("^\\d+\\s+60\\s+", "", x[idx]))
+  x
+}
 
 #' Read a 2010 CNEFE fixed-width .txt file with DuckDB
 #'
@@ -134,9 +146,12 @@ read_cnefe_2010 <- function(txt_path){
   temp_dt <- data.table::setDT(DBI::dbGetQuery(con, query))
 
   # convert lat lon to numeric
-  temp_dt[, lat := parzer::parse_lat(lat) ]
+  temp_dt[, lat := parzer::parse_lat(carry_60_minutes(lat)) ]
   # IBGE writes west as "O" (Oeste); parzer only accepts "W"
-  temp_dt[, lon := parzer::parse_lon(sub("O\\s*$", "W", lon)) ]
+  temp_dt[, lon := parzer::parse_lon(sub("O\\s*$", "W", carry_60_minutes(lon))) ]
+  # parzer returns NaN for blank/unparseable input; store missing as NA (null in parquet)
+  temp_dt[is.nan(lat), lat := NA_real_]
+  temp_dt[is.nan(lon), lon := NA_real_]
 
   return(temp_dt)
 }

@@ -38,7 +38,7 @@ paths:
 
 ## 4. `targets` Output Pattern
 
-Data are written to `data/{csv,parquet}/{year}/{file}/`. `cleaned_cnefe` returns those paths with `format = "file"`, so `targets` detects missing or stale files. Keep that pattern for any new output step.
+Data are written to `data/parquet/{year}/{file}/` (no csv since 2026-12-03). `cleaned_cnefe` returns those paths with `format = "file"`, so `targets` detects missing or stale files. Keep that pattern for any new output step.
 
 ## 5. Common Pitfalls
 

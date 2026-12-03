@@ -79,7 +79,7 @@ list(
     format = "file"
   )
 
-  # limpar e salvar em .csv e .parquet na pasta data
+  # limpar e salvar em .parquet na pasta data
   , tar_target(
     name = cleaned_cnefe,
     command = clean_save(UFs_vec, uf_zips),

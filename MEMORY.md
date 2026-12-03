@@ -56,3 +56,15 @@ Found while writing `AGENTS.md` "Pipeline main steps". Flagged; resolved items a
 [LEARN:environment] Rscript in this repo uses the renv library. Packages installed in the personal win-library are invisible to the pipeline: install with renv::install(). renv.lock lists newer versions than the library (e.g. arrow 26.0.0 locked vs 15.0.1 installed), so do not run renv::snapshot() blindly (it downgrades the lock); renv::restore() would upgrade the library.
 
 [LEARN:environment] targets 1.12 vs a store last run with 1.7: tar_make() calls menu() (fails non-interactively) and could not parse old Latin-1 error strings in _targets/meta/meta. Both were fixed by removing _targets/meta/{process,meta,progress} (a full rebuild). Killing tar_make skips on.exit, so cnefe_ temp dirs can be left in Rtmp*.
+
+[LEARN:pipeline] duckdb ≥ 2.0: `ST_Distance_Sphere` errors unless `geometry_always_xy` is set. Before 2.0 it assumed [lat, lon]: `ST_Point(lon, lat)` gives a 1,112 m north–south offset in AC as 417 m. Always `SET geometry_always_xy = true`. Relevant to padronizacao_cnefe's tract code (duckdb 1.5.5 there in 2026-11).
+
+[LEARN:pipeline] parzer::parse_lat/parse_lon return NaN (not NA) for blank input. arrow writes NaN as a value, not null, so duckdb counts it as present. Convert NaN to NA before writing (AGENTS ⚠️12). Check missingness with is.nan() as well, because is.na() hides the difference.
+
+[LEARN:decision] 2026-12-03: 2010 DMS coordinates with 60 minutes (e.g. "01 60 0.0000 S") are carried to +1 degree (carry_60_minutes() in clean_save.R), not set to NA. parzer >= 0.6 rejects them.
+
+[LEARN:decision] 2026-12-03: never lower renv.lock's R version (keep 4.6.1). renv::snapshot() on this R 4.3.2 server rewrites R to 4.3.2 and Matrix to 1.6-5. After a snapshot, restore the "R" block and Matrix from the previous lock (renv::lockfile_read / lockfile_write). The Matrix/R out-of-sync warning from renv::status() on this server is expected.
+
+[LEARN:decision] 2026-12-03: census-tract correction of CNEFE 2022 addresses lives in ipeaGIT/padronizacao_cnefe (identificar_setores()), which reads this repo through ipeadatalake::ler_cnefe(). Do not re-add a tract step here. The 2026-11-09 port was removed before it was committed.
+
+[LEARN:decision] 2026-12-03: outputs are parquet only. clean_save() no longer writes data/csv/ (user decision); do not re-add csv output.
