@@ -158,4 +158,6 @@ Link scraping uses `extract_url()` (`R/utils.R`): `RCurl::getURL` → `rvest::re
 
 ## Contact / Repo
 
+Repo: <https://github.com/ipea/import_cnefe> (formerly `ipeaGIT/import_cnefe`; GitHub reported the move on 2026-12-03, `origin` updated 2026-12-04).
+
 New to `.agents/` and this workflow? See [`.agents/WORKFLOW_QUICK_REF.md`](.agents/WORKFLOW_QUICK_REF.md).
