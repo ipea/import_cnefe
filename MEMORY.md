@@ -65,6 +65,6 @@ Found while writing `AGENTS.md` "Pipeline main steps". Flagged; resolved items a
 
 [LEARN:decision] 2026-12-03: never lower renv.lock's R version (keep 4.6.1). renv::snapshot() on this R 4.3.2 server rewrites R to 4.3.2 and Matrix to 1.6-5. After a snapshot, restore the "R" block and Matrix from the previous lock (renv::lockfile_read / lockfile_write). The Matrix/R out-of-sync warning from renv::status() on this server is expected.
 
-[LEARN:decision] 2026-12-03: census-tract correction of CNEFE 2022 addresses lives in ipeaGIT/padronizacao_cnefe (identificar_setores()), which reads this repo through ipeadatalake::ler_cnefe(). Do not re-add a tract step here. The 2026-11-09 port was removed before it was committed.
+[LEARN:decision] 2026-12-03: census-tract correction of CNEFE 2022 addresses lives in ipea/padronizacao_cnefe (identificar_setores()), which reads this repo through ipeadatalake::ler_cnefe(). Do not re-add a tract step here. The 2026-11-09 port was removed before it was committed.
 
 [LEARN:decision] 2026-12-03: outputs are parquet only. clean_save() no longer writes data/csv/ (user decision); do not re-add csv output.

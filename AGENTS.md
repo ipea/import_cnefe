@@ -137,7 +137,7 @@ Link scraping uses `extract_url()` (`R/utils.R`): `RCurl::getURL` → `rvest::re
 
 **Current outputs (checked 2026-11-05):** 27 parquet files each in `2010/coordenadas`, `2022/arquivos`, and `2022/coordenadas`. Full run: 2.3 h, with the download skipped. Rebuilt 2026-12-03 with the updated packages (see ⚠️12): 2010 81,552,176 rows; 2022 111,102,875 rows in each folder (106,814,877 distinct addresses).
 
-**Census-tract correction is not done here.** Fixing the tract of each 2022 address (codes that are not published 2022 tracts, points outside their tract) belongs to `ipeaGIT/padronizacao_cnefe` (`identificar_setores()`, `R/identificacao_setor.R`), which reads this repo's outputs through `ipeadatalake::ler_cnefe()`. A port was built here on 2026-11-09 and removed uncommitted on 2026-12-03 (user decision) to avoid two diverging implementations.
+**Census-tract correction is not done here.** Fixing the tract of each 2022 address (codes that are not published 2022 tracts, points outside their tract) belongs to `ipea/padronizacao_cnefe` (`identificar_setores()`, `R/identificacao_setor.R`), which reads this repo's outputs through `ipeadatalake::ler_cnefe()`. A port was built here on 2026-11-09 and removed uncommitted on 2026-12-03 (user decision) to avoid two diverging implementations.
 
 ### ⚠️ Known issues
 
