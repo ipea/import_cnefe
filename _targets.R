@@ -40,6 +40,7 @@ source("R/list_files_in_url.R")
 source("R/download_raw_cnefe.R")
 source("R/clean_save.R")
 source("R/utils.R")
+source("R/faces.R")
 
 
 # Sequencia de tarefas
@@ -84,6 +85,56 @@ list(
     name = cleaned_cnefe,
     command = clean_save(UFs_vec, uf_zips),
     pattern = map(UFs_vec, uf_zips),  # um branch UF
+    format = "file"
+  )
+
+
+  # --- Faces de logradouro (independente do CNEFE) ---
+
+  , tar_target(
+    faces_year,
+    c(2010, 2022)
+  )
+
+  # URLs dos .zip: data.frame year, uf, url
+  , tar_target(
+    name = faces_links,
+    command = list_faces_zip_urls(faces_year),
+    pattern = map(faces_year)
+  )
+
+  # um grupo por ano x UF (54)
+  , tar_group_by(faces_links_grp, faces_links, year, uf)
+
+  # baixar para data_raw/faces_logradouro/{year}/{UF}/
+  , tar_target(
+    name = faces_raw,
+    command = download_raw_faces(faces_links_grp),
+    pattern = map(faces_links_grp),  # um branch ano x UF
+    format = "file"
+  )
+
+  # ler .shp, limpar e salvar staging data/staging/faces/{year}/{UF}.parquet
+  , tar_target(
+    name = faces_uf,
+    command = clean_save_faces(faces_raw),
+    pattern = map(faces_raw),  # um branch ano x UF
+    format = "file"
+  )
+
+  # staging por ano (path + md5): um elemento por ano, para que faces_out de um
+  # ano so rode de novo quando os staging files daquele ano mudarem
+  , tar_target(
+    name = faces_uf_by_year,
+    command = split_faces_by_year(faces_year, faces_uf),
+    iteration = "list"
+  )
+
+  # juntar UFs: data/parquet/faces/{year}/faces_{year}.parquet
+  , tar_target(
+    name = faces_out,
+    command = save_faces_year(faces_year, faces_uf_by_year),
+    pattern = map(faces_year, faces_uf_by_year),
     format = "file"
   )
 

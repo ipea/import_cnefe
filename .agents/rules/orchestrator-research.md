@@ -18,7 +18,7 @@ Plan approved → orchestrator activates
   Step 2: VERIFY — Run the pipeline, check outputs
   │         targets::tar_make() completes without error for the touched target(s)
   │         targets::tar_visnetwork() / tar_outdated() shows no unintended downstream invalidation
-  │         parquet outputs land in data/parquet/{year}/{file}/ (27 UFs each)
+  │         parquet outputs land in data/parquet/cnefe/{year}/{file}/ (27 UFs each); faces in data/parquet/faces/{year}/ (1 file per year)
   │         Row counts per UF + lat/lon NA share (before vs. after) reported, not silently changed
   │         If verification fails → fix → re-verify
   │

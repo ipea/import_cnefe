@@ -68,3 +68,15 @@ Found while writing `AGENTS.md` "Pipeline main steps". Flagged; resolved items a
 [LEARN:decision] 2026-12-03: census-tract correction of CNEFE 2022 addresses lives in ipea/padronizacao_cnefe (identificar_setores()), which reads this repo through ipeadatalake::ler_cnefe(). Do not re-add a tract step here. The 2026-11-09 port was removed before it was committed.
 
 [LEARN:decision] 2026-12-03: outputs are parquet only. clean_save() no longer writes data/csv/ (user decision); do not re-add csv output.
+
+[LEARN:decision] 2026-12-08: data layout is data_raw/cnefe/{year}/{file}/{UF}/, data_raw/faces_logradouro/{year}/{UF}/, data/parquet/cnefe/{year}/{file}/, data/parquet/faces/{year}/faces_{year}.parquet (one GeoParquet per year, written with duckspatial). Faces keep IBGE column names (lowercased) + code_state/code_muni; transform to EPSG:4674; all strings UTF-8.
+
+[LEARN:pipeline] duckspatial 1.4: ddbs_read_vector() is deprecated and reads DuckDB tables, not files. ddbs_open_dataset() reads zipped shapefiles only with read_shp_mode = "GDAL" (+ gdal_open_options = "ENCODING=..."), and takes ONE path (combine files with a read_parquet([...]) view + as_duckspatial_df()). sf on this server has no Parquet driver: read GeoParquet with duckspatial/duckdb.
+
+[LEARN:pipeline] IBGE faces encodings: 2010 .dbf have no .cpg and LDID 0x57 (Windows-1252); 2022 ship .cpg = UTF-8. Pass ENCODING explicitly. Mojibake check = "Ã" followed by U+0080-U+00BF; a bare "Ã" is legitimate Portuguese (e.g. "NÃO").
+
+[LEARN:environment] Bash heredocs in this harness collapse "\\" to "\" inside R scripts (R then fails on "\."). Write R scripts with the Write tool, or use [.] instead of \. in regexes.
+
+- [LEARN:geoparquet] faces GeoParquet written with default geom name `geom`, no compression set → geometry column named `geometry` and always last, `crs = "EPSG:4674"`, `parquet_compression = "SNAPPY"`; if an sf object is ever written, drop `tbl_df`/`tbl` classes first (user convention, as in geobr; 2026-12-09).
+- [LEARN:faces] faces `code_state`/`code_muni` from `cd_setor` → from the layer/zip name (first 7 digits); `cd_setor` has NA and placeholder codes in 2010 (user decision 2026-12-09).
+- [LEARN:faces] `tot_res`/`tot_geral` are address counts (dwelling addresses / all addresses), not population or households.

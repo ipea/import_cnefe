@@ -1,10 +1,10 @@
 #' Clean and save the CNEFE files of one state
 #'
 #' Unzips each raw file of a UF (2010, 2022 arquivos, 2022 coordenadas), reads
-#' it, standardizes column names and writes it to `data/parquet/{year}/{file}/`.
+#' it, standardizes column names and writes it to `data/parquet/cnefe/{year}/{file}/`.
 #'
 #' @param abbrev_uf Two-letter state abbreviation, e.g. `"AC"`.
-#' @param zip_paths Character vector of raw zip paths (`data_raw/{year}/{file}/{UF}/*.zip`).
+#' @param zip_paths Character vector of raw zip paths (`data_raw/cnefe/{year}/{file}/{UF}/*.zip`).
 #' @return Character vector with the paths of the written parquet files.
 clean_save <- function(abbrev_uf, zip_paths){
 
@@ -21,7 +21,7 @@ clean_save <- function(abbrev_uf, zip_paths){
 
 clean_save_one_zip <- function(raw_zip_path, abbrev_uf){
 
-  # path is data_raw/{year}/{file}/{UF}/{zip}
+  # path is data_raw/cnefe/{year}/{file}/{UF}/{zip}
   file <- basename(dirname(dirname(raw_zip_path)))
   year <- basename(dirname(dirname(dirname(raw_zip_path))))
   message(paste0("\nProcessing UF: ", year, " ", abbrev_uf, " (", file, ")", "\n"))
@@ -75,7 +75,7 @@ clean_save_one_zip <- function(raw_zip_path, abbrev_uf){
 
   # save as .parquet (csv output dropped 2026-12-03)
   out_name <- sub("\\.zip$", "", basename(raw_zip_path))
-  parquet_path <- paste0("./data/parquet/", year, "/", file, "/", out_name, ".parquet")
+  parquet_path <- paste0("./data/parquet/cnefe/", year, "/", file, "/", out_name, ".parquet")
   dir.create(dirname(parquet_path), recursive = TRUE, showWarnings = FALSE)
   arrow::write_parquet(temp_dt, parquet_path)
 

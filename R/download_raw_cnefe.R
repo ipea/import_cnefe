@@ -1,14 +1,14 @@
 #' Download all raw CNEFE zip files in parallel
 #'
 #' @param all_links Character vector of zip URLs (2010 and 2022).
-#' @return Character vector of local zip paths under `data_raw/{year}/{file}/{UF}/`.
+#' @return Character vector of local zip paths under `data_raw/cnefe/{year}/{file}/{UF}/`.
 download_raw_cnefe <- function(all_links){
 
-  # local destination of each link: data_raw/{year}/{file}/{UF}/{zip}
+  # local destination of each link: data_raw/cnefe/{year}/{file}/{UF}/{zip}
   file <- ifelse(grepl("Arquivos_CNEFE", all_links), "arquivos", "coordenadas")
   year <- vapply(all_links, detect_year_from_string, character(1), USE.NAMES = FALSE)
   uf <- sub(".*_([A-Z]{2})\\.zip$|.*/([^/]+)/[^/]+\\.zip$", "\\1\\2", all_links)
-  raw_zip_paths <- paste0("./data_raw/", year, "/", file, "/", uf, "/", basename(all_links))
+  raw_zip_paths <- paste0("./data_raw/cnefe/", year, "/", file, "/", uf, "/", basename(all_links))
   for (d in unique(dirname(raw_zip_paths))) dir.create(d, recursive = TRUE, showWarnings = FALSE)
 
   # download to temp .part files: a failed download never overwrites a good raw zip

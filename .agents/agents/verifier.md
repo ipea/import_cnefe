@@ -27,7 +27,8 @@ targets::tar_make(names = tidyselect::any_of(c("<affected target names>")))
 ### For branched targets (`get_files_links`, `download_and_save`):
 - Confirm branch count matches expectation (one `get_files_links` branch per `year`; for `download_and_save` see the known `cross()` duplication in MEMORY.md).
 - Data are written as side effects (not `format = "file"`), so `tar_read()` does not prove the files exist. Check disk directly:
-  - `data/parquet/2010/coordenadas/`, `data/parquet/2022/arquivos/`, `data/parquet/2022/coordenadas/`: 27 files each (parquet only; no csv since 2026-12-03).
+  - `data/parquet/cnefe/2010/coordenadas/`, `data/parquet/cnefe/2022/arquivos/`, `data/parquet/cnefe/2022/coordenadas/`: 27 files each (parquet only; no csv since 2026-12-03).
+  - `data/parquet/faces/2010/faces_2010.parquet` and `data/parquet/faces/2022/faces_2022.parquet` (GeoParquet, EPSG:4674), built from 27 staging files per year in `data/staging/faces/{year}/`.
   - Open one parquet per type with `arrow::open_dataset()`: non-zero rows, expected column names, `code_*`/`cep` keep leading zeros, lat/lon inside Brazil's bounding box (lat -34..6, lon -74..-28) with NA share reported.
 - Downloads hit the IBGE FTP; a full rerun is long and network-bound. Scope to one UF/link when iterating, and say so in the report.
 
