@@ -1,0 +1,115 @@
+- The project is out-of-sync -- use `renv::status()` for details.
+- The project is out-of-sync -- use `renv::status()` for details.
+2026-12-14 10:49:18.52 skipped 1 targets
+2026-12-14 10:49:18.66 dispatched target cnefe_group
+2026-12-14 10:49:18.73 declared pattern faces_links
+2026-12-14 10:49:18.74 declared pattern get_files_links
+2026-12-14 10:49:20.32 skipped 9 targets
+2026-12-14 10:49:20.36 declared pattern faces_raw
+2026-12-14 10:49:24.49 skipped 11 targets
+2026-12-14 10:49:25.72 skipped 12 targets
+2026-12-14 10:49:40.77 skipped 14 targets
+2026-12-14 10:49:53.99 skipped 15 targets
+2026-12-14 10:49:54.02 completed target cnefe_group [6.3s, 88 B]
+2026-12-14 10:49:57.62 skipped 17 targets
+2026-12-14 10:50:01.53 skipped 18 targets
+2026-12-14 10:50:04.87 skipped 19 targets
+2026-12-14 10:50:27.52 skipped 20 targets
+2026-12-14 10:50:30.25 skipped 21 targets
+2026-12-14 10:50:33.85 skipped 22 targets
+2026-12-14 10:50:36.66 skipped 23 targets
+2026-12-14 10:50:40.09 skipped 24 targets
+2026-12-14 10:50:44.84 skipped 25 targets
+2026-12-14 10:50:47.96 skipped 26 targets
+2026-12-14 10:50:59.10 skipped 27 targets
+2026-12-14 10:51:03.97 skipped 28 targets
+2026-12-14 10:51:06.37 skipped 29 targets
+2026-12-14 10:51:07.42 skipped 30 targets
+2026-12-14 10:51:25.55 skipped 32 targets
+2026-12-14 10:51:31.06 skipped 33 targets
+2026-12-14 10:51:32.54 skipped 34 targets
+2026-12-14 10:51:44.52 skipped 35 targets
+2026-12-14 10:51:45.99 skipped 36 targets
+2026-12-14 10:51:46.52 declared pattern uf_zips
+2026-12-14 10:51:47.01 skipped 70 targets
+2026-12-14 10:51:48.01 declared pattern faces_uf
+2026-12-14 10:51:48.04 skipped 91 targets
+2026-12-14 10:51:48.98 declared pattern cleaned_cnefe
+2026-12-14 10:51:48.99 dispatched branch cleaned_cnefe_e65c6275db117c49
+2026-12-14 10:51:49.01 dispatched branch cleaned_cnefe_8668c8023067ca9b
+2026-12-14 10:51:49.02 dispatched branch cleaned_cnefe_fb160488eaabdb55
+2026-12-14 10:51:49.03 dispatched branch cleaned_cnefe_ef01f6a31c97ea95
+2026-12-14 10:51:49.03 dispatched branch cleaned_cnefe_986dbfc58c31ca54
+2026-12-14 10:51:49.04 dispatched branch cleaned_cnefe_3a96b1d33f71379d
+2026-12-14 10:51:49.05 dispatched branch cleaned_cnefe_93195a4a0695002b
+2026-12-14 10:51:49.05 dispatched branch cleaned_cnefe_e59234bb391241de
+2026-12-14 10:51:49.07 skipped 144 targets
+2026-12-14 10:51:49.08 declared pattern faces_out
+2026-12-14 10:52:50.27 completed branch cleaned_cnefe_e65c6275db117c49 [59.3s, 44.15 MB]
+2026-12-14 10:52:50.33 dispatched branch cleaned_cnefe_b2ad95fda82d9b28
+2026-12-14 10:53:12.11 completed branch cleaned_cnefe_ef01f6a31c97ea95 [23.3s, 11.87 MB]
+2026-12-14 10:53:12.11 dispatched branch cleaned_cnefe_b8ecdfa9adec7bee
+2026-12-14 10:53:16.61 completed branch cleaned_cnefe_3a96b1d33f71379d [26.7s, 14.18 MB]
+2026-12-14 10:53:16.61 dispatched branch cleaned_cnefe_35b2c19835c082d7
+2026-12-14 10:53:18.94 completed branch cleaned_cnefe_8668c8023067ca9b [33s, 19.59 MB]
+2026-12-14 10:53:18.94 dispatched branch cleaned_cnefe_d4c32c681e781c65
+2026-12-14 10:53:50.94 completed branch cleaned_cnefe_93195a4a0695002b [1m 1.2s, 41.26 MB]
+2026-12-14 10:53:50.95 dispatched branch cleaned_cnefe_7db98f13c38062c9
+2026-12-14 10:54:27.50 completed branch cleaned_cnefe_fb160488eaabdb55 [1m 38.6s, 75.13 MB]
+2026-12-14 10:54:27.50 dispatched branch cleaned_cnefe_6ed5755ffac0caa0
+2026-12-14 10:54:42.59 completed branch cleaned_cnefe_b2ad95fda82d9b28 [1m 50.6s, 93.84 MB]
+2026-12-14 10:54:42.59 dispatched branch cleaned_cnefe_392a157b8bd57110
+2026-12-14 10:55:00.14 completed branch cleaned_cnefe_35b2c19835c082d7 [1m 42.1s, 87.23 MB]
+2026-12-14 10:55:00.15 dispatched branch cleaned_cnefe_1b5ce0d260f9f767
+2026-12-14 10:55:24.58 completed branch cleaned_cnefe_d4c32c681e781c65 [2m 1.8s, 106.76 MB]
+2026-12-14 10:55:24.59 dispatched branch cleaned_cnefe_5ee61d97ff8d9cda
+2026-12-14 10:55:49.23 completed branch cleaned_cnefe_392a157b8bd57110 [1m 5.4s, 53.30 MB]
+2026-12-14 10:55:49.23 dispatched branch cleaned_cnefe_4299d69da6300cd6
+2026-12-14 10:55:52.82 completed branch cleaned_cnefe_6ed5755ffac0caa0 [1m 24.1s, 76.04 MB]
+2026-12-14 10:55:52.83 dispatched branch cleaned_cnefe_573ff16617bf7bdc
+2026-12-14 10:55:58.55 completed branch cleaned_cnefe_e59234bb391241de [3m 4.7s, 171.25 MB]
+2026-12-14 10:55:58.55 dispatched branch cleaned_cnefe_41661de1b9d2fad5
+2026-12-14 10:56:32.86 completed branch cleaned_cnefe_986dbfc58c31ca54 [3m 42.4s, 210.14 MB]
+2026-12-14 10:56:32.87 dispatched branch cleaned_cnefe_4c2460f84bbaea7d
+2026-12-14 10:58:20.92 completed branch cleaned_cnefe_b8ecdfa9adec7bee [5m 1.7s, 263.59 MB]
+2026-12-14 10:58:20.92 dispatched branch cleaned_cnefe_6d8d8a31a95b974b
+2026-12-14 10:58:46.92 completed branch cleaned_cnefe_4299d69da6300cd6 [2m 55.2s, 101.55 MB]
+2026-12-14 10:58:46.92 dispatched branch cleaned_cnefe_1534f4383f448672
+2026-12-14 10:59:30.16 completed branch cleaned_cnefe_7db98f13c38062c9 [5m 35.4s, 277.78 MB]
+2026-12-14 10:59:30.17 dispatched branch cleaned_cnefe_fb5c790c20b7cedb
+2026-12-14 11:01:17.00 completed branch cleaned_cnefe_fb5c790c20b7cedb [1m 44.5s, 74.54 MB]
+2026-12-14 11:01:17.01 dispatched branch cleaned_cnefe_2261c1585cd16b8b
+2026-12-14 11:02:58.76 completed branch cleaned_cnefe_6d8d8a31a95b974b [4m 34.2s, 217.29 MB]
+2026-12-14 11:02:58.77 dispatched branch cleaned_cnefe_1b86cf8ebb90368b
+2026-12-14 11:03:20.80 completed branch cleaned_cnefe_2261c1585cd16b8b [2m 2s, 97.14 MB]
+2026-12-14 11:03:20.81 dispatched branch cleaned_cnefe_788942dbd08e6698
+2026-12-14 11:03:53.17 completed branch cleaned_cnefe_4c2460f84bbaea7d [7m 17.2s, 362.89 MB]
+2026-12-14 11:03:53.18 dispatched branch faces_out_1307cfa308fe6a85
+2026-12-14 11:04:39.13 completed branch cleaned_cnefe_788942dbd08e6698 [1m 17.2s, 47.17 MB]
+2026-12-14 11:04:39.14 dispatched branch faces_out_ef46a895ed0ee2ad
+2026-12-14 11:04:56.63 completed branch faces_out_1307cfa308fe6a85 [53.1s, 901.55 MB]
+2026-12-14 11:05:12.95 completed branch faces_out_ef46a895ed0ee2ad [28s, 1.09 GB]
+2026-12-14 11:05:12.95 completed pattern faces_out [1m 21.1s, 1.99 GB]
+2026-12-14 11:05:27.75 completed branch cleaned_cnefe_1b5ce0d260f9f767 [10m 23.4s, 595.69 MB]
+2026-12-14 11:05:52.26 completed branch cleaned_cnefe_1534f4383f448672 [7m 1.4s, 377.11 MB]
+2026-12-14 11:06:01.72 completed branch cleaned_cnefe_573ff16617bf7bdc [10m 6s, 484.55 MB]
+2026-12-14 11:06:15.92 completed branch cleaned_cnefe_1b86cf8ebb90368b [3m 15.3s, 225.78 MB]
+2026-12-14 11:07:29.24 completed branch cleaned_cnefe_5ee61d97ff8d9cda [11m 59.2s, 747.03 MB]
+2026-12-14 11:14:09.01 completed branch cleaned_cnefe_41661de1b9d2fad5 [18m 2.4s, 1.33 GB]
+2026-12-14 11:14:09.01 completed pattern cleaned_cnefe [1h 51m 8s, 6.20 GB]
+2026-12-14 11:14:09.02 dispatched target cnefe_staging_by_group
+2026-12-14 11:15:20.70 completed target cnefe_staging_by_group [1m 11.1s, 2.88 kB]
+2026-12-14 11:15:20.70 declared pattern cnefe_out
+2026-12-14 11:15:20.71 dispatched branch cnefe_out_4423936101f60bd9
+2026-12-14 11:15:20.71 dispatched branch cnefe_out_b5a4154879a938a5
+2026-12-14 11:15:20.94 dispatched branch cnefe_out_6d881072da1f3cea
+2026-12-14 11:19:13.22 completed branch cnefe_out_6d881072da1f3cea [2m 3.4s, 1.39 GB]
+2026-12-14 11:55:42.38 completed branch cnefe_out_4423936101f60bd9 [40m 17.9s, 622.41 MB]
+2026-12-14 12:09:31.49 completed branch cnefe_out_b5a4154879a938a5 [52m 15.5s, 3.31 GB]
+2026-12-14 12:09:31.50 completed pattern cnefe_out [1h 34m 36.9s, 5.32 GB]
+✔ 2026-12-14 12:09:37.40 ended pipeline [1h 20m 20.1s, 34 completed, 145 skipped]
+Warning message:
+2 targets produced warnings. Run targets::tar_meta(fields = warnings, complete_only = TRUE) for the messages. 
+Time difference of 1.348448 hours
+# A tibble: 0 × 3
+# ℹ 3 variables: name <chr>, error <chr>, warnings <chr>

@@ -80,11 +80,34 @@ list(
     format = "file"
   )
 
-  # limpar e salvar em .parquet na pasta data
+  # limpar e salvar staging .parquet em data/staging/cnefe/{year}/{file}/
   , tar_target(
     name = cleaned_cnefe,
     command = clean_save(UFs_vec, uf_zips),
     pattern = map(UFs_vec, uf_zips),  # um branch UF
+    format = "file"
+  )
+
+  # grupos ano x tipo de arquivo com arquivo nacional
+  , tar_target(
+    cnefe_group,
+    c("2010/coordenadas", "2022/arquivos", "2022/coordenadas")
+  )
+
+  # staging por grupo (path + md5): um elemento por grupo, para que cnefe_out de
+  # um grupo so rode de novo quando os staging files daquele grupo mudarem
+  , tar_target(
+    name = cnefe_staging_by_group,
+    command = split_cnefe_by_group(cnefe_group, cleaned_cnefe),
+    iteration = "list"
+  )
+
+  # juntar UFs: data/parquet/cnefe/{year}/{file}/cnefe_{file}_{year}.parquet,
+  # ordenado por code_state, code_muni
+  , tar_target(
+    name = cnefe_out,
+    command = save_cnefe_national(cnefe_group, cnefe_staging_by_group),
+    pattern = map(cnefe_group, cnefe_staging_by_group),
     format = "file"
   )
 

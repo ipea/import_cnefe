@@ -6,7 +6,7 @@
 
 ## What this project does
 
-`import_cnefe` downloads the IBGE **CNEFE** (Cadastro Nacional de Endereços para Fins Estatísticos) for the 2010 and 2022 Censuses, by UF, from `ftp.ibge.gov.br`. It writes each file as `.parquet`, with standardized column names (csv output dropped 2026-12-03).
+`import_cnefe` downloads the IBGE **CNEFE** (Cadastro Nacional de Endereços para Fins Estatísticos) for the 2010 and 2022 Censuses, by UF, from `ftp.ibge.gov.br`. It writes one national `.parquet` per year × file type (2010 `coordenadas`, 2022 `arquivos`, 2022 `coordenadas`), sorted by `code_state`, `code_muni`, with standardized column names (csv output dropped 2026-12-03; national files since 2026-12-14).
 
 It also downloads the IBGE **faces de logradouro** (street-block faces; the geometry of CNEFE's sector + quadra + face IDs) for 2010 and 2022 from `geoftp.ibge.gov.br`, and writes one GeoParquet file per year (added 2026-12-08; see "Faces de logradouro" below).
 
@@ -37,7 +37,7 @@ import_cnefe/
 ├── R/
 │   ├── list_files_in_url.R      #   list_zipfiles_in_url(year): scrape FTP for .zip links
 │   ├── download_raw_cnefe.R     #   download_raw_cnefe(links): parallel httr2 download of all zips
-│   ├── clean_save.R             #   clean_save(uf, zips): unzip, read (DuckDB for 2010), write parquet
+│   ├── clean_save.R             #   clean_save(uf, zips): unzip, read (DuckDB for 2010), write staging parquet; save_cnefe_national()
 │   ├── utils.R                  #   detect_year_from_string(), extract_url()
 │   ├── faces.R                  #   faces de logradouro: list, download, clean (duckspatial), combine per year
 │   └── script_coordenada_enderecos.R  # LEGACY standalone script, not sourced (⚠️4)
@@ -45,8 +45,9 @@ import_cnefe/
 │   ├── cnefe/{year}/{file}/{UF}/
 │   └── faces_logradouro/{year}/{UF}/
 ├── data/                        # Outputs (gitignored)
-│   ├── parquet/cnefe/{year}/{file}/{zipname}.parquet
+│   ├── parquet/cnefe/{year}/{file}/cnefe_{file}_{year}.parquet   # national, sorted by code_state, code_muni
 │   ├── parquet/faces/{year}/faces_{year}.parquet
+│   ├── staging/cnefe/{year}/{file}/{zipname}.parquet   # per-UF intermediate, combined into the national file
 │   └── staging/faces/{year}/{UF}.parquet   # per-UF intermediate, combined into the yearly file
 ├── quality_reports/             # Plans, session logs, merge reports, specs
 ├── templates/                   # Session log, quality report, spec, etc.
@@ -106,7 +107,7 @@ Bodies are in `.agents/skills/`.
 
 ## Pipeline main steps
 
-**Target chain:** `year` (`c(2010, 2022)`) → `get_files_links` (`list_zipfiles_in_url(year)`, `pattern = map(year)`) → `local_raw_data_paths` (`download_raw_cnefe(get_files_links)`, all 81 links, `format = "file"`). `UFs_vec` (`enderecobr::codigos_estados$abrev_estado`, 27) → `uf_zips` (that UF's 3 zips, `map(UFs_vec)`, `format = "file"`) → `cleaned_cnefe` (`clean_save(UFs_vec, uf_zips)`, `map(UFs_vec, uf_zips)`, 27 branches, `format = "file"`). A re-released zip reruns only its UF's branch. Deleting an output reruns only that branch.
+**Target chain:** `year` (`c(2010, 2022)`) → `get_files_links` (`list_zipfiles_in_url(year)`, `pattern = map(year)`) → `local_raw_data_paths` (`download_raw_cnefe(get_files_links)`, all 81 links, `format = "file"`). `UFs_vec` (`enderecobr::codigos_estados$abrev_estado`, 27) → `uf_zips` (that UF's 3 zips, `map(UFs_vec)`, `format = "file"`) → `cleaned_cnefe` (`clean_save(UFs_vec, uf_zips)`, `map(UFs_vec, uf_zips)`, 27 branches, `format = "file"`) → `cnefe_staging_by_group` (`split_cnefe_by_group()`: staging paths + md5, one list element per `cnefe_group`, i.e. `2010/coordenadas`, `2022/arquivos`, `2022/coordenadas`) → `cnefe_out` (`save_cnefe_national()`, `map(cnefe_group, cnefe_staging_by_group)`, 3 branches, `format = "file"`). A re-released zip reruns only its UF's branch and the national files whose staging changed. Deleting an output reruns only that branch.
 
 ### Step 1: `list_zipfiles_in_url(year)` (`R/list_files_in_url.R`)
 
@@ -118,7 +119,7 @@ Link scraping uses `extract_url()` (`R/utils.R`): `RCurl::getURL` → `rvest::re
 ### Step 2: `download_raw_cnefe(all_links)` (`R/download_raw_cnefe.R`)
 
 - **Destinations:**
-  - **File type:** `"arquivos"` if the URL contains `Arquivos_CNEFE`, else `"coordenadas"`. **Every 2010 file is therefore labeled `coordenadas`**, although 2010 files are full address records (`data/parquet/cnefe/2010/coordenadas/`).
+  - **File type:** `"arquivos"` if the URL contains `Arquivos_CNEFE`, else `"coordenadas"`. **Every 2010 file is therefore labeled `coordenadas`**, although 2010 files are full address records (`data/parquet/cnefe/2010/coordenadas/cnefe_coordenadas_2010.parquet`).
   - **Year:** `detect_year_from_string()`.
   - **UF:** a regex on the file name (`NN_UF.zip`), else the parent folder name.
   - **Path:** `data_raw/cnefe/{year}/{file}/{UF}/{zip}` (under `cnefe/` since 2026-12-08).
@@ -136,14 +137,33 @@ Link scraping uses `extract_url()` (`R/utils.R`): `RCurl::getURL` → `rvest::re
   - `read_csv` of whole lines (`\x1f` delimiter, latin-1), then `NULLIF(trim(substr(...)), '')` for the 34 fields (`positions_start`/`positions_end`, ending at col 558);
   - **every column is character** except `lat`/`lon`, which are parsed with `parzer` after `O`→`W` (⚠️7). parzer returns NaN for blanks; these are set to NA, i.e. null in parquet (⚠️12).
   - readr used to guess types and dropped values (173 in AC alone), and turned the literal string "NA" into NA. Both are now kept.
-- **Read 2022 `arquivos`:** `fread` with `colClasses` (codes + `CEP` as character), then a **positional** rename to 34 names (⚠️5).
+  - `code_muni` is the 7-digit IBGE code, `paste0(code_state, code_muni)`: the 2010 layout only carries the 5-digit code within the state (user decision 2026-12-14). Stops if any result is not 7 digits.
+- **Read 2022 `arquivos`:** `fread` with `colClasses` (codes, `CEP` and `VAL_COMP_ELEM1`–`5` as character; ⚠️16), then a **positional** rename to 34 names (⚠️5).
 - **Read 2022 `coordenadas`:** `fread` (`COD_UF, COD_MUN` as character), then a positional rename to 6 names, reordered.
-- **Write:** `arrow::write_parquet` → `data/parquet/cnefe/{year}/{file}/{zipname}.parquet` (under `cnefe/` since 2026-12-08). No csv since 2026-12-03 (user decision).
-- **Returns** the 3 parquet paths (`format = "file"`).
+  - Same rows as `arquivos` (checked 2026-12-10): 111,102,875 in both, with the same lat/lon to within 0.1 m. In AC, 4,757 of 410,524 `nv_geo_coord == 1` points differ by about 0.06 m, i.e. rounding in the last digit. The row order differs and the file has no key, so it can't be joined back to `arquivos`. It is kept as a light 6-column file (1.4 GB vs 4.0 GB). **User decision 2026-12-10:** keep the 2022 `coordenadas` download.
+- **Write:** `arrow::write_parquet` → per-UF staging `data/staging/cnefe/{year}/{file}/{zipname}.parquet` (staging since 2026-12-14; before that `data/parquet/cnefe/...`). No csv since 2026-12-03 (user decision).
+- **Returns** the 3 staging paths (`format = "file"`).
+
+### Step 4: `save_cnefe_national(group, staging)` (`R/clean_save.R`), one branch per year × file (added 2026-12-14, user request)
+
+- Stops unless the group has 27 staging files with an identical schema (column names and types; no silent casts).
+- DuckDB (`threads = 4`, `memory_limit = '48GB'`, `temp_directory` under `data/staging/`): `COPY (SELECT * FROM read_parquet([...]) ORDER BY code_state, code_muni, filename, file_row_number) TO ... (FORMAT parquet, COMPRESSION snappy)`. Within a municipality the IBGE row order is kept, so the output is deterministic.
+- Stops unless the output row count equals the sum of the staging files.
+- **Output:** `data/parquet/cnefe/{year}/{file}/cnefe_{file}_{year}.parquet`.
 
 **Parallelism:** a crew controller (`crew_controller_local`, workers = 50% of `parallelly::freeCores()`, i.e. 8 here) runs the UF branches concurrently.
 
-**Current outputs (checked 2026-11-05):** 27 parquet files each in `2010/coordenadas`, `2022/arquivos`, and `2022/coordenadas`. Full run: 2.3 h, with the download skipped. Rebuilt 2026-12-03 with the updated packages (see ⚠️12): 2010 81,552,176 rows; 2022 111,102,875 rows in each folder (106,814,877 distinct addresses). Moved under `data_raw/cnefe/` and `data/parquet/cnefe/` on 2026-12-08: all 81 re-downloaded zips were md5-identical to the old copies and the row counts unchanged (36 min run). Whoever copies the outputs to ipeadatalake (`//storage6/bases/DADOS/PUBLICO/CNEFE/parquet`) must read them from the new `cnefe/` paths. A UTF-8 audit (2026-12-08) found every string valid UTF-8 and no mojibake; the only non-ASCII values are correct accents in 169 rows of 2010.
+**Current outputs (rebuilt 2026-12-14 as national files; 1h20m run, download skipped, 0 errors):**
+
+| file | rows | `code_muni` | size |
+|---|---|---|---|
+| `2010/coordenadas/cnefe_coordenadas_2010.parquet` (7-digit `code_muni` since a 2026-12-14 rerun) | 81,552,176 | 5,565 | 622 MB |
+| `2022/arquivos/cnefe_arquivos_2022.parquet` | 111,102,875 | 5,570 | 3,315 MB |
+| `2022/coordenadas/cnefe_coordenadas_2022.parquet` | 111,102,875 | 5,570 | 1,386 MB |
+
+Verified: 27 states in each file. No row is out of `(code_state, code_muni)` order (checked by `file_row_number`). The 2022 lat/lon sums are identical in `arquivos` and `coordenadas`. 2010 `count(lat)` is 10,968,955. The 81 per-UF files are in `data/staging/cnefe/`. **Downstream:** the ipeadatalake copy and `ipeadatalake::ler_cnefe()` read per-UF paths and must switch to the national file names.
+
+**Earlier outputs (checked 2026-11-05):** 27 parquet files each in `2010/coordenadas`, `2022/arquivos`, and `2022/coordenadas`. Full run: 2.3 h, with the download skipped. Rebuilt 2026-12-03 with the updated packages (see ⚠️12): 2010 81,552,176 rows; 2022 111,102,875 rows in each folder (106,814,877 distinct addresses). Moved under `data_raw/cnefe/` and `data/parquet/cnefe/` on 2026-12-08: all 81 re-downloaded zips were md5-identical to the old copies and the row counts unchanged (36 min run). Whoever copies the outputs to ipeadatalake (`//storage6/bases/DADOS/PUBLICO/CNEFE/parquet`) must read them from the new `cnefe/` paths. A UTF-8 audit (2026-12-08) found every string valid UTF-8 and no mojibake; the only non-ASCII values are correct accents in 169 rows of 2010.
 
 **Census-tract correction is not done here.** Fixing the tract of each 2022 address (codes that are not published 2022 tracts, points outside their tract) belongs to `ipea/padronizacao_cnefe` (`identificar_setores()`, `R/identificacao_setor.R`), which reads this repo's outputs through `ipeadatalake::ler_cnefe()`. A port was built here on 2026-11-09 and removed uncommitted on 2026-12-03 (user decision) to avoid two diverging implementations.
 
@@ -196,6 +216,7 @@ Link scraping uses `extract_url()` (`R/utils.R`): `RCurl::getURL` → `rvest::re
 10. **2022 RO `arquivos` changed upstream:** 502,329 → 965,370 rows. The new zip's single CSV is dated 2024-06-11 (most likely an IBGE re-release; unverified).
 11. **2022 tract codes carry a trailing `P`** (16 chars; all 410,524 AC rows in `arquivos`). Its meaning is undocumented (provisional?). It is kept as-is in `code_sector`; downstream (padronizacao_cnefe) strips it.
 12. ~~2010 missing lat/lon were stored as NaN, not null~~ (found 2026-12-03). parzer returns NaN for blank fields, and arrow writes NaN as a value. SQL engines (e.g. duckdb `count(lat)`) therefore counted them as present: 70,583,221 of 81,552,176 rows. **Fixed 2026-12-03:** `read_cnefe_2010()` now sets NaN to NA. Verified on AC: 204,612 NA, 0 NaN; duckdb `count(lat)` = 78,709. Done together with `renv::update()` (87 packages) and a snapshot. The snapshot also lowered the lockfile's R to 4.3.2 and Matrix to 1.6-5; both were reverted to R 4.6.1 and Matrix 1.7-5 (user decision). On this R 4.3.2 server `renv::status()` therefore reports Matrix and R as out of sync. This is expected. Full rebuild 2026-12-03 (34 min): 0 NaN in any file; 2022 `arquivos`/`coordenadas` are unchanged (rows and coordinate sums). 2010 then had 7 more NA lat and 9 more NA lon (10 UFs), because parzer 0.6.1 (up from 0.4.4) rejects DMS values with 60 minutes (e.g. `01 60 0.0000 S`), which 0.4.4 accepted. **User decision 2026-12-03:** carry them, 60′ → +1° (`carry_60_minutes()` before parzer; 7 lat + 7 lon raw values). Still NA, not handled: 2 lon with direction `L` (Leste; CE, SP) and 2 garbled `04 92 328.2000` (SP).
+16. ~~2022 `arquivos` `val_comp_elem5` had mixed types~~ (found 2026-12-14). `fread` guessed INT32 in AC, RR, TO and PB and VARCHAR in the other 23 UFs. This dropped leading zeros in those 4 UFs and blocked stacking the UFs. **RESOLVED 2026-12-14:** `VAL_COMP_ELEM1`–`5` are read as character. In the national file all five are VARCHAR, and 2,698 `val_comp_elem5` values start with `0`. Blank values are `""` (not NA) in every UF, as fread reads them; left as is.
 13. **Faces 2010 upstream gaps** (found 2026-12-08). These are kept as-is and not filtered:
     - 96 district zips in 14 UFs have no `_face` layer (only `_setor`/`_subdistrito`). They are skipped with a target warning that lists them, e.g. `ES/32001022800.zip`.
     - 2,469,942 of 10,573,985 rows have no `cd_setor`, `cd_quadra` or `cd_face`: only `id` and geometry. In the BH sample that is 1,801 of 7,142 faces, 153 of 797 km. They are NA in the raw `.dbf` too.

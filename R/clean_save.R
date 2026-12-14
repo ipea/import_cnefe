@@ -1,11 +1,12 @@
 #' Clean and save the CNEFE files of one state
 #'
 #' Unzips each raw file of a UF (2010, 2022 arquivos, 2022 coordenadas), reads
-#' it, standardizes column names and writes it to `data/parquet/cnefe/{year}/{file}/`.
+#' it, standardizes column names and writes it to the staging folder
+#' `data/staging/cnefe/{year}/{file}/`.
 #'
 #' @param abbrev_uf Two-letter state abbreviation, e.g. `"AC"`.
 #' @param zip_paths Character vector of raw zip paths (`data_raw/cnefe/{year}/{file}/{UF}/*.zip`).
-#' @return Character vector with the paths of the written parquet files.
+#' @return Character vector with the paths of the written staging parquet files.
 clean_save <- function(abbrev_uf, zip_paths){
 
   # select the zips of this UF by their folder name (never grepl on full paths)
@@ -49,9 +50,12 @@ clean_save_one_zip <- function(raw_zip_path, abbrev_uf){
 
     if (file == "arquivos") {
 
-      # Read file (IBGE codes and CEP as character to preserve leading zeros)
+      # Read file (IBGE codes, CEP and complement values as character to preserve
+      # leading zeros; fread guessed VAL_COMP_ELEM5 as integer in 4 UFs, which
+      # broke stacking the UFs into the national file)
       temp_dt <- data.table::fread(files, colClasses = list(character = c(
-        'COD_UF', 'COD_MUNICIPIO', 'COD_DISTRITO', 'COD_SUBDISTRITO', 'COD_SETOR', 'CEP')))
+        'COD_UF', 'COD_MUNICIPIO', 'COD_DISTRITO', 'COD_SUBDISTRITO', 'COD_SETOR', 'CEP',
+        paste0('VAL_COMP_ELEM', 1:5))))
 
       names(temp_dt) <- c('code_address','code_state','code_muni','code_district','code_sub_district',
                           'code_sector','num_quadra','num_face','cep','desc_localidade','nom_tipo_seglogr',
@@ -73,14 +77,95 @@ clean_save_one_zip <- function(raw_zip_path, abbrev_uf){
     }
   }
 
-  # save as .parquet (csv output dropped 2026-12-03)
+  # save per-UF staging .parquet (csv output dropped 2026-12-03); the national
+  # file is built from these by save_cnefe_national()
   out_name <- sub("\\.zip$", "", basename(raw_zip_path))
-  parquet_path <- paste0("./data/parquet/cnefe/", year, "/", file, "/", out_name, ".parquet")
+  parquet_path <- paste0("./data/staging/cnefe/", year, "/", file, "/", out_name, ".parquet")
   dir.create(dirname(parquet_path), recursive = TRUE, showWarnings = FALSE)
   arrow::write_parquet(temp_dt, parquet_path)
 
   rm(temp_dt); gc()
   return(parquet_path)
+}
+
+
+#' Split the CNEFE staging files by year x file type, with their md5
+#'
+#' One list element per group (in the order of `groups`). The md5 makes each
+#' element change only when that group's staging files change, so the national
+#' files of the other groups are not rebuilt.
+#'
+#' @param groups Character vector of `"{year}/{file}"`, e.g. `"2022/arquivos"`.
+#' @param staging_paths Paths returned by `clean_save()` (all UFs).
+#' @return List of data.frames with columns `path`, `md5`.
+split_cnefe_by_group <- function(groups, staging_paths){
+  grp <- paste0(basename(dirname(dirname(staging_paths))), "/", basename(dirname(staging_paths)))
+  lapply(groups, function(g){
+    f <- sort(staging_paths[grp == g])
+    data.frame(path = f, md5 = unname(tools::md5sum(f)))
+  })
+}
+
+
+#' Combine the 27 staging files of one year x file type into the national file
+#'
+#' Rows are sorted by `code_state`, `code_muni`; within a municipality they keep
+#' the row order of the IBGE file, so the output is deterministic.
+#'
+#' @param group `"{year}/{file}"`, e.g. `"2022/arquivos"`.
+#' @param staging data.frame (`path`, `md5`) of that group, from `split_cnefe_by_group()`.
+#' @return Path of `data/parquet/cnefe/{year}/{file}/cnefe_{file}_{year}.parquet`.
+save_cnefe_national <- function(group, staging){
+
+  f <- staging$path
+  year <- dirname(group)
+  file <- basename(group)
+  if (length(f) != 27L) stop("Expected 27 staging files for ", group, ", found ", length(f))
+  grp <- paste0(basename(dirname(dirname(f))), "/", basename(dirname(f)))
+  if (!all(grp == group)) stop("Staging files of another group passed for ", group)
+
+  tmp <- tempfile("duckdb_cnefe_", tmpdir = normalizePath("./data/staging", winslash = "/"))
+  con <- DBI::dbConnect(duckdb::duckdb())
+  on.exit({
+    DBI::dbDisconnect(con, shutdown = TRUE)
+    unlink(tmp, recursive = TRUE, force = TRUE)
+  }, add = TRUE)
+  DBI::dbExecute(con, "SET threads = 4")
+  DBI::dbExecute(con, "SET memory_limit = '48GB'")
+  DBI::dbExecute(con, sprintf("SET temp_directory = '%s'", tmp))
+
+  fp <- normalizePath(f, winslash = "/")
+
+  # all 27 files must have the same columns and types (no silent casts)
+  schemas <- vapply(fp, function(x){
+    s <- DBI::dbGetQuery(con, sprintf("DESCRIBE SELECT * FROM read_parquet('%s')", x))
+    paste(s$column_name, s$column_type, sep = ":", collapse = "|")
+  }, character(1))
+  if (length(unique(schemas)) != 1L) {
+    stop("Staging files of ", group, " differ in schema: ",
+         paste(basename(f)[schemas != schemas[1]], collapse = ", "), " vs ", basename(f)[1])
+  }
+
+  n_in <- sum(DBI::dbGetQuery(con, sprintf(
+    "SELECT num_rows FROM parquet_file_metadata([%s])",
+    paste0("'", fp, "'", collapse = ", ")))$num_rows)
+
+  out <- paste0("./data/parquet/cnefe/", year, "/", file, "/cnefe_", file, "_", year, ".parquet")
+  dir.create(dirname(out), recursive = TRUE, showWarnings = FALSE)
+  out_abs <- normalizePath(out, winslash = "/", mustWork = FALSE)
+
+  DBI::dbExecute(con, sprintf(
+    "COPY (
+       SELECT * EXCLUDE (filename, file_row_number)
+       FROM read_parquet([%s], filename = true, file_row_number = true)
+       ORDER BY code_state, code_muni, filename, file_row_number
+     ) TO '%s' (FORMAT parquet, COMPRESSION snappy)",
+    paste0("'", fp, "'", collapse = ", "), out_abs))
+
+  n_out <- DBI::dbGetQuery(con, sprintf("SELECT count(*) AS n FROM read_parquet('%s')", out_abs))$n
+  if (n_out != n_in) stop(group, ": national file has ", n_out, " rows, staging files ", n_in)
+
+  return(out)
 }
 
 
@@ -144,6 +229,10 @@ read_cnefe_2010 <- function(txt_path){
   on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
   DBI::dbExecute(con, "SET threads = 2")
   temp_dt <- data.table::setDT(DBI::dbGetQuery(con, query))
+
+  # the 2010 layout has the 5-digit code within the state; use the 7-digit IBGE code
+  temp_dt[, code_muni := paste0(code_state, code_muni)]
+  if (any(nchar(temp_dt$code_muni) != 7L)) stop("2010 code_muni not 7 digits in ", basename(txt_path))
 
   # convert lat lon to numeric
   temp_dt[, lat := parzer::parse_lat(carry_60_minutes(lat)) ]
