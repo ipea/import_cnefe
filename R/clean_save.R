@@ -52,8 +52,9 @@ clean_save_one_zip <- function(raw_zip_path, abbrev_uf){
 
       # Read file (IBGE codes, CEP and complement values as character to preserve
       # leading zeros; fread guessed VAL_COMP_ELEM5 as integer in 4 UFs, which
-      # broke stacking the UFs into the national file)
-      temp_dt <- data.table::fread(files, colClasses = list(character = c(
+      # broke stacking the UFs into the national file). Blank fields are read as
+      # NA (null in parquet), as in 2010, not as "" (fread's default for text)
+      temp_dt <- data.table::fread(files, na.strings = c("NA", ""), colClasses = list(character = c(
         'COD_UF', 'COD_MUNICIPIO', 'COD_DISTRITO', 'COD_SUBDISTRITO', 'COD_SETOR', 'CEP',
         paste0('VAL_COMP_ELEM', 1:5))))
 
@@ -132,13 +133,13 @@ save_cnefe_national <- function(group, staging){
   }, add = TRUE)
   DBI::dbExecute(con, "SET threads = 4")
   DBI::dbExecute(con, "SET memory_limit = '48GB'")
-  DBI::dbExecute(con, sprintf("SET temp_directory = '%s'", tmp))
+  DBI::dbExecute(con, sprintf("SET temp_directory = %s", sql_quote(tmp)))
 
-  fp <- normalizePath(f, winslash = "/")
+  fp <- sql_quote(normalizePath(f, winslash = "/"))
 
   # all 27 files must have the same columns and types (no silent casts)
   schemas <- vapply(fp, function(x){
-    s <- DBI::dbGetQuery(con, sprintf("DESCRIBE SELECT * FROM read_parquet('%s')", x))
+    s <- DBI::dbGetQuery(con, sprintf("DESCRIBE SELECT * FROM read_parquet(%s)", x))
     paste(s$column_name, s$column_type, sep = ":", collapse = "|")
   }, character(1))
   if (length(unique(schemas)) != 1L) {
@@ -148,24 +149,37 @@ save_cnefe_national <- function(group, staging){
 
   n_in <- sum(DBI::dbGetQuery(con, sprintf(
     "SELECT num_rows FROM parquet_file_metadata([%s])",
-    paste0("'", fp, "'", collapse = ", ")))$num_rows)
+    paste(fp, collapse = ", ")))$num_rows)
 
   out <- paste0("./data/parquet/cnefe/", year, "/", file, "/cnefe_", file, "_", year, ".parquet")
   dir.create(dirname(out), recursive = TRUE, showWarnings = FALSE)
-  out_abs <- normalizePath(out, winslash = "/", mustWork = FALSE)
+  # write to a .part file and move it over the output only after the row-count
+  # check, so a failed or partial build never replaces the last good file
+  part_abs <- paste0(normalizePath(out, winslash = "/", mustWork = FALSE), ".part")
+  on.exit(unlink(part_abs), add = TRUE)
 
   DBI::dbExecute(con, sprintf(
     "COPY (
        SELECT * EXCLUDE (filename, file_row_number)
        FROM read_parquet([%s], filename = true, file_row_number = true)
        ORDER BY code_state, code_muni, filename, file_row_number
-     ) TO '%s' (FORMAT parquet, COMPRESSION snappy)",
-    paste0("'", fp, "'", collapse = ", "), out_abs))
+     ) TO %s (FORMAT parquet, COMPRESSION snappy)",
+    paste(fp, collapse = ", "), sql_quote(part_abs)))
 
-  n_out <- DBI::dbGetQuery(con, sprintf("SELECT count(*) AS n FROM read_parquet('%s')", out_abs))$n
+  n_out <- DBI::dbGetQuery(con, sprintf("SELECT count(*) AS n FROM read_parquet(%s)", sql_quote(part_abs)))$n
   if (n_out != n_in) stop(group, ": national file has ", n_out, " rows, staging files ", n_in)
 
+  if (!file.rename(part_abs, out)) stop("Could not move ", part_abs, " to ", out)
   return(out)
+}
+
+
+#' Quote a string as a SQL literal (single quotes, embedded `'` doubled)
+#'
+#' @param x Character vector, e.g. file paths.
+#' @return `x` wrapped in single quotes, safe to paste into DuckDB SQL.
+sql_quote <- function(x){
+  paste0("'", gsub("'", "''", x, fixed = TRUE), "'")
 }
 
 
@@ -221,9 +235,9 @@ read_cnefe_2010 <- function(txt_path){
   fields <- sprintf("NULLIF(trim(substr(line, %d, %d)), '') AS %s",
                     positions_start, positions_end - positions_start + 1L, column_names)
   query <- sprintf(
-    "SELECT %s FROM read_csv('%s', columns = {'line': 'VARCHAR'}, header = false,
+    "SELECT %s FROM read_csv(%s, columns = {'line': 'VARCHAR'}, header = false,
        delim = '%s', quote = '', escape = '', auto_detect = false, encoding = 'latin-1')",
-    paste(fields, collapse = ", "), normalizePath(txt_path, winslash = "/"), "\x1f")
+    paste(fields, collapse = ", "), sql_quote(normalizePath(txt_path, winslash = "/")), "\x1f")
 
   con <- DBI::dbConnect(duckdb::duckdb())
   on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
@@ -232,7 +246,8 @@ read_cnefe_2010 <- function(txt_path){
 
   # the 2010 layout has the 5-digit code within the state; use the 7-digit IBGE code
   temp_dt[, code_muni := paste0(code_state, code_muni)]
-  if (any(nchar(temp_dt$code_muni) != 7L)) stop("2010 code_muni not 7 digits in ", basename(txt_path))
+  # regex, not nchar: a missing code_state would give e.g. "NA12345" (7 chars)
+  if (!all(grepl("^[0-9]{7}$", temp_dt$code_muni))) stop("2010 code_muni not 7 digits in ", basename(txt_path))
 
   # convert lat lon to numeric
   temp_dt[, lat := parzer::parse_lat(carry_60_minutes(lat)) ]
