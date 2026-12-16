@@ -1,0 +1,39 @@
+﻿+ faces_links declared [2 branches]
+
++ get_files_links declared [2 branches]
+
++ faces_raw declared [54 branches]
+
++ uf_zips declared [27 branches]
+
++ faces_uf declared [54 branches]
+
++ cleaned_cnefe declared [27 branches]
+
++ cnefe_out declared [3 branches]
+
+✖ faces_uf_6e12628ed2a11890 errored
+
+✖ errored pipeline [6m 37.1s, 36 completed, 116 skipped]
+
+Warning messages:
+
+1: package 'targets' was built under R version 4.6.2 
+
+2: package 'tarchetypes' was built under R version 4.6.2 
+
+3: package 'arrow' was built under R version 4.6.2 
+
+Rscript.exe : Error:
+At line:1 char:424
++ ... port_cnefe; & "C:\Program Files\R\R-4.6.1\bin\Rscript.exe" -e "t0 <-  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Error::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+! Error in tar_make():
+  Data Corruption Error: Corrupted Roaring segment: invalid run bounds or ordering
+ℹ Context: rapi_execute
+ℹ Error type: DATA_CORRUPTION
+  See https://books.ropensci.org/targets/debugging.html
+Execution halted

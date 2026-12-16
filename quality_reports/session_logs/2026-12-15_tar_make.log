@@ -1,0 +1,61 @@
+﻿+ faces_year dispatched
+
++ cnefe_group dispatched
+
++ year dispatched
+
++ UFs_vec dispatched
+
+✔ cnefe_group completed [7.6s, 88 B]
+
+✔ year completed [7.6s, 58 B]
+
++ get_files_links declared [2 branches]
+
+✔ faces_year completed [7.6s, 58 B]
+
++ faces_links declared [2 branches]
+
+✔ UFs_vec completed [8.7s, 131 B]
+
+✔ get_files_links completed [55.4s, 763 B]
+
++ local_raw_data_paths dispatched
+
+✔ faces_links completed [4m 13.2s, 45.13 kB]
+
++ faces_links_grp dispatched
+
+✔ faces_links_grp completed [32ms, 45.45 kB]
+
++ faces_raw declared [54 branches]
+
++ faces_uf declared [54 branches]
+
+✖ faces_raw_4b15b7fe81903790 errored
+
+✖ errored pipeline [8m 15.5s, 22 completed, 0 skipped]
+
+Warning messages:
+
+1: package 'targets' was built under R version 4.6.2 
+
+2: package 'tarchetypes' was built under R version 4.6.2 
+
+3: package 'arrow' was built under R version 4.6.2 
+
+4: 4 targets produced warnings. Run targets::tar_meta(fields = warnings, complete_only = TRUE) for the messages. 
+
+Rscript.exe : Error:
+At line:1 char:424
++ ... port_cnefe; & "C:\Program Files\R\R-4.6.1\bin\Rscript.exe" -e "t0 <-  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Error::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+! Error in tar_make():
+  Failed to download 1 file(s):
+https://geoftp.ibge.gov.br/recortes_para_fins_estatisticos/malha_de_setores_censitarios/censo_2010/base_de_faces_de_log
+radouros_versao_2010/BA/29002070500.zip
+  See https://books.ropensci.org/targets/debugging.html
+Execution halted

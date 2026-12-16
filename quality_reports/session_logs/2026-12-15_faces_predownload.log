@@ -1,0 +1,46 @@
+﻿
+== pass 1 2026-12-15 17:26:41 missing: 6399 
+2010 CE 845 ok 
+2010 MG 1767 ok 
+2010 PR 821 ok 
+2010 RJ 381 ok 
+2010 RS 1370 ok 
+2010 SP 1036 failed 2 of 1036 
+2010 TO 153 ok 
+2022 AL 1 ok 
+2022 AM 1 ok 
+2022 AP 1 ok 
+2022 BA 1 ok 
+2022 CE 1 ok 
+2022 DF 1 ok 
+2022 ES 1 ok 
+2022 GO 1 ok 
+2022 MA 1 ok 
+2022 MG 1 ok 
+2022 MS 1 ok 
+2022 MT 1 ok 
+2022 PA 1 ok 
+2022 PB 1 ok 
+2022 PE 1 ok 
+2022 PI 1 ok 
+2022 PR 1 ok 
+2022 RJ 1 ok 
+2022 RN 1 ok 
+2022 RO 1 ok 
+2022 RR 1 ok 
+2022 RS 1 ok 
+2022 SC 1 ok 
+2022 SE 1 ok 
+2022 SP 1 ok 
+2022 TO 1 ok 
+
+== pass 2 2026-12-15 19:05:58 missing: 2 
+2010 SP 2 failed 1 of 2 
+
+== pass 3 2026-12-15 19:07:10 missing: 1 
+2010 SP 1 ok 
+
+== pass 4 2026-12-15 19:08:22 missing: 0 
+
+still missing: 0 
+Time difference of 1.705269 hours

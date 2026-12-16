@@ -1,0 +1,66 @@
+﻿+ faces_links declared [2 branches]
+
++ get_files_links declared [2 branches]
+
++ faces_raw declared [54 branches]
+
++ uf_zips declared [27 branches]
+
++ faces_uf declared [54 branches]
+
++ cleaned_cnefe declared [27 branches]
+
++ cnefe_out declared [3 branches]
+
+✔ faces_raw completed [62ms, 406.53 MB]
+
+✔ faces_uf completed [1h 53m 42s, 1.99 GB]
+
++ faces_uf_by_year dispatched
+
+✔ faces_uf_by_year completed [16.9s, 2.17 kB]
+
++ faces_out declared [2 branches]
+
+✔ faces_out completed [42.3s, 1.99 GB]
+
+✔ ended pipeline [20m 17.3s, 59 completed, 120 skipped]
+
+Warning messages:
+
+1: package 'targets' was built under R version 4.6.2 
+
+2: package 'tarchetypes' was built under R version 4.6.2 
+
+3: package 'arrow' was built under R version 4.6.2 
+
+4: 14 targets produced warnings. Run targets::tar_meta(fields = warnings, complete_only = TRUE) for the messages. 
+
+Time difference of 20.89704 mins
+
+OUTDATED:
++ faces_links declared [2 branches]
+
++ get_files_links declared [2 branches]
+
++ faces_raw declared [54 branches]
+
++ uf_zips declared [27 branches]
+
++ faces_uf declared [54 branches]
+
++ cleaned_cnefe declared [27 branches]
+
++ faces_out declared [2 branches]
+
++ cnefe_out declared [3 branches]
+
+Warning messages:
+
+1: package 'targets' was built under R version 4.6.2 
+
+2: package 'tarchetypes' was built under R version 4.6.2 
+
+3: package 'arrow' was built under R version 4.6.2 
+
+character(0)

@@ -80,3 +80,7 @@ Found while writing `AGENTS.md` "Pipeline main steps". Flagged; resolved items a
 - [LEARN:geoparquet] faces GeoParquet written with default geom name `geom`, no compression set → geometry column named `geometry` and always last, `crs = "EPSG:4674"`, `parquet_compression = "SNAPPY"`; if an sf object is ever written, drop `tbl_df`/`tbl` classes first (user convention, as in geobr; 2026-12-09).
 - [LEARN:faces] faces `code_state`/`code_muni` from `cd_setor` → from the layer/zip name (first 7 digits); `cd_setor` has NA and placeholder codes in 2010 (user decision 2026-12-09).
 - [LEARN:faces] `tot_res`/`tot_geral` are address counts (dwelling addresses / all addresses), not population or households.
+- [LEARN:duckdb] duckdb 2.0.1 in-memory table built by repeated INSERTs → intermittent "Corrupted Roaring segment" (different UF each run) → `SET disabled_compression_methods = 'roaring'` on the connection (clean_save_faces; 2026-12-15).
+- [LEARN:faces] geoftp drops many downloads on bad days; `tar_make()` stops at the first failed UF and cancels the rest → `download_raw_faces()` skips zips on disk; pre-download per UF in a retry loop outside `tar_make()` (2026-12-15).
+- [LEARN:environment] R runs on this server killed by "close R" may belong to other Claude sessions/projects → check the script's targets/command line before killing (2026-12-15: killed another project's hex-grid run by mistake).
+- [LEARN:environment] Project R is 4.6.1 (`C:/Program Files/R/R-4.6.1`), not 4.3.2; `renv::restore()` is in sync there (2026-12-15).

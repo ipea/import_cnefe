@@ -49,9 +49,17 @@ download_raw_faces <- function(links){
   dest <- paste0("./data_raw/faces_logradouro/", links$year, "/", links$uf, "/", basename(links$url))
   for (d in unique(dirname(dest))) dir.create(d, recursive = TRUE, showWarnings = FALSE)
 
-  tmp_paths <- paste0(dest, ".part")
+  # Skip zips already on disk, so a rerun after a failed download only fetches what
+  # is missing (user decision 2026-12-15). A zip IBGE re-releases under the same name
+  # is therefore not refreshed: delete it to force a new download.
+  todo <- !file.exists(dest) | file.size(dest) == 0
+  if (!any(todo)) return(dest)
+  url_todo <- links$url[todo]
+  dest_todo <- dest[todo]
+
+  tmp_paths <- paste0(dest_todo, ".part")
   on.exit(unlink(tmp_paths), add = TRUE)
-  reqs <- lapply(links$url, function(link) {
+  reqs <- lapply(url_todo, function(link) {
     httr2::request(link) |>
       httr2::req_options(ssl_verifypeer = 0) |>
       httr2::req_retry(max_tries = 3)
@@ -61,10 +69,10 @@ download_raw_faces <- function(links){
                                        max_active = 2, progress = FALSE)
 
   ok <- vapply(resps, inherits, logical(1), "httr2_response")
-  moved <- file.rename(tmp_paths[ok], dest[ok])
-  if (!all(moved)) stop("Could not move .part file(s) to: ", paste(dest[ok][!moved], collapse = ", "))
+  moved <- file.rename(tmp_paths[ok], dest_todo[ok])
+  if (!all(moved)) stop("Could not move .part file(s) to: ", paste(dest_todo[ok][!moved], collapse = ", "))
   if (any(!ok)) {
-    stop("Failed to download ", sum(!ok), " file(s):\n", paste(links$url[!ok], collapse = "\n"))
+    stop("Failed to download ", sum(!ok), " file(s):\n", paste(url_todo[!ok], collapse = "\n"))
   }
   return(dest)
 }
@@ -158,6 +166,9 @@ clean_save_faces <- function(zip_paths){
 
   con <- duckspatial::ddbs_create_conn(threads = 2)
   on.exit(duckspatial::ddbs_stop_conn(con), add = TRUE)
+  # duckdb 2.0.1 intermittently corrupts this in-memory table ("Corrupted Roaring segment",
+  # 1 in 3 runs on 2022 AL; 0 in 9 with roaring off). Found and fixed 2026-12-15.
+  DBI::dbExecute(con, "SET disabled_compression_methods = 'roaring'")
 
   # INTEGER columns: stop on a non-whole value instead of letting CAST round it
   src_col <- ifelse(schema == "INTEGER",

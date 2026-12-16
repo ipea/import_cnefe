@@ -1,0 +1,58 @@
+﻿+ faces_links declared [2 branches]
+
++ get_files_links declared [2 branches]
+
++ local_raw_data_paths dispatched
+
++ faces_raw declared [54 branches]
+
++ faces_uf declared [54 branches]
+
+✖ faces_raw_a2993a4f4b94febd errored
+
+✖ errored pipeline [5m 48.9s, 0 completed, 22 skipped]
+
+Warning messages:
+
+1: package 'targets' was built under R version 4.6.2 
+
+2: package 'tarchetypes' was built under R version 4.6.2 
+
+3: package 'arrow' was built under R version 4.6.2 
+
+Rscript.exe : Error:
+At line:1 char:424
++ ... port_cnefe; & "C:\Program Files\R\R-4.6.1\bin\Rscript.exe" -e "t0 <-  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Error::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+! Error in tar_make():
+  Failed to download 39 file(s):
+https://geoftp.ibge.gov.br/recortes_para_fins_estatisticos/malha_de_setores_censitarios/censo_2010/base_de_faces_de_log
+radouros_versao_2010/MS/50002030500.zip
+https://geoftp.ibge.gov.br/recortes_para_fins_estatisticos/malha_de_setores_censitarios/censo_2010/base_de_faces_de_log
+radouros_versao_2010/MS/50002031000.zip
+https://geoftp.ibge.gov.br/recortes_para_fins_estatisticos/malha_de_setores_censitarios/censo_2010/base_de_faces_de_log
+radouros_versao_2010/MS/50002031500.zip
+https://geoftp.ibge.gov.br/recortes_para_fins_estatisticos/malha_de_setores_censitarios/censo_2010/base_de_faces_de_log
+radouros_versao_2010/MS/50006090500.zip
+https://geoftp.ibge.gov.br/recortes_para_fins_estatisticos/malha_de_setores_censitarios/censo_2010/base_de_faces_de_log
+radouros_versao_2010/MS/50007080500.zip
+https://geoftp.ibge.gov.br/recortes_para_fins_estatisticos/malha_de_setores_censitarios/censo_2010/base_de_faces_de_log
+radouros_versao_2010/MS/50008070500.zip
+https://geoftp.ibge.gov.br/recortes_para_fins_estatisticos/malha_de_setores_censitarios/censo_2010/base_de_faces_de_log
+radouros_versao_2010/MS/50008560500.zip
+https://geoftp.ibge.gov.br/recortes_para_fins_estatisticos/malha_de_setores_censitarios/censo_2010/base_de_faces_de_log
+radouros_versao_2010/MS/50011020500.zip
+https://geoftp.ibge.gov.br/recortes_para_fins_estatisticos/malha_de_setores_censitarios/censo_2010/base_de_faces_de_log
+radouros_versao_2010/MS/50011021000.zip
+https://geoftp.ibge.gov.br/recortes_para_fins_estatisticos/malha_de_setores_censitarios/censo_2010/base_de_faces_de_log
+radouros_versao_2010/MS/50011022500.zip
+https://geoftp.ibge.gov.br/recortes_para_fins_estatisticos/malha_de_setores_censitarios/censo_2010/base_de_faces_de_log
+radouros_versao_2010/MS/50012430500.zip
+https://geoftp.ibge.gov.br/recortes_para_fins_estatisticos/malha_de_setores_censitarios/censo_2010/base_de_faces_de_log
+radouros_versao_2010/MS/50015081000.zip
+https://geoftp.ibge.gov.br/recortes_para_fins_estatisticos/malha_de_setores_censitarios/censo_2010/base_de_fa
+  See https://books.ropensci.org/targets/debugging.html
+Execution halted

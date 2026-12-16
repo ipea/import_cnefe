@@ -1,0 +1,250 @@
+﻿
+===== faces attempt 1 2026-12-15 16:35:03 =====
++ faces_links declared [2 branches]
+
++ faces_raw declared [54 branches]
+
++ faces_uf declared [54 branches]
+
+✖ faces_raw_a2993a4f4b94febd errored
+
+✖ errored pipeline [6m 33.1s, 9 completed, 8 skipped]
+
+Warning messages:
+
+1: package 'targets' was built under R version 4.6.2 
+
+2: package 'tarchetypes' was built under R version 4.6.2 
+
+3: package 'arrow' was built under R version 4.6.2 
+
+ATTEMPT FAILED: Error in tar_make():
+  Failed to download 2 file(s):
+https://geoftp.ibge.gov.br/recortes_para_fins_estatisticos/malha_de_setores_censitarios/censo_2010/base_de_faces_de_logradouros_versao_2010/MS/50002031000.zip
+https://geoftp.ibge.gov.br/recortes_para_fins_estatisticos/malha_de_setores_censitarios/ 
+
+===== faces attempt 2 2026-12-15 16:45:02 =====
++ faces_links declared [2 branches]
+
++ faces_raw declared [54 branches]
+
++ faces_uf declared [54 branches]
+
+✖ faces_raw_2228e5054e2261a5 errored
+
+✖ errored pipeline [4m 55.3s, 3 completed, 17 skipped]
+
+Warning messages:
+
+1: package 'targets' was built under R version 4.6.2 
+
+2: package 'tarchetypes' was built under R version 4.6.2 
+
+3: package 'arrow' was built under R version 4.6.2 
+
+4: 1 targets produced warnings. Run targets::tar_meta(fields = warnings, complete_only = TRUE) for the messages. 
+
+ATTEMPT FAILED: Error in tar_make():
+  Failed to download 2 file(s):
+https://geoftp.ibge.gov.br/recortes_para_fins_estatisticos/malha_de_setores_censitarios/censo_2010/base_de_faces_de_logradouros_versao_2010/PA/15001071000.zip
+https://geoftp.ibge.gov.br/recortes_para_fins_estatisticos/malha_de_setores_censitarios/ 
+
+===== faces attempt 3 2026-12-15 16:51:18 =====
++ faces_links declared [2 branches]
+
++ faces_raw declared [54 branches]
+
++ faces_uf declared [54 branches]
+
+✖ faces_raw_2228e5054e2261a5 errored
+
+✖ errored pipeline [1m 35.6s, 0 completed, 20 skipped]
+
+Warning messages:
+
+1: package 'targets' was built under R version 4.6.2 
+
+2: package 'tarchetypes' was built under R version 4.6.2 
+
+3: package 'arrow' was built under R version 4.6.2 
+
+ATTEMPT FAILED: Error in tar_make():
+  Failed to download 1 file(s):
+https://geoftp.ibge.gov.br/recortes_para_fins_estatisticos/malha_de_setores_censitarios/censo_2010/base_de_faces_de_logradouros_versao_2010/PA/15001310500.zip
+  See https://books.ropensci.org/targets/debugging.html 
+
+===== faces attempt 4 2026-12-15 16:54:29 =====
++ faces_links declared [2 branches]
+
++ faces_raw declared [54 branches]
+
++ faces_uf declared [54 branches]
+
+✖ faces_raw_6aee4159703bf5d6 errored
+
+✖ errored pipeline [4m 53s, 2 completed, 20 skipped]
+
+Warning messages:
+
+1: package 'targets' was built under R version 4.6.2 
+
+2: package 'tarchetypes' was built under R version 4.6.2 
+
+3: package 'arrow' was built under R version 4.6.2 
+
+4: 1 targets produced warnings. Run targets::tar_meta(fields = warnings, complete_only = TRUE) for the messages. 
+
+ATTEMPT FAILED: Error in tar_make():
+  Failed to download 4 file(s):
+https://geoftp.ibge.gov.br/recortes_para_fins_estatisticos/malha_de_setores_censitarios/censo_2010/base_de_faces_de_logradouros_versao_2010/MT/51001021000.zip
+https://geoftp.ibge.gov.br/recortes_para_fins_estatisticos/malha_de_setores_censitarios/ 
+
+===== faces attempt 5 2026-12-15 17:00:45 =====
++ faces_links declared [2 branches]
+
++ faces_raw declared [54 branches]
+
++ faces_uf declared [54 branches]
+
+✖ faces_raw_bde9db045a5de577 errored
+
+✖ errored pipeline [4m 51.3s, 7 completed, 22 skipped]
+
+Warning messages:
+
+1: package 'targets' was built under R version 4.6.2 
+
+2: package 'tarchetypes' was built under R version 4.6.2 
+
+3: package 'arrow' was built under R version 4.6.2 
+
+4: 1 targets produced warnings. Run targets::tar_meta(fields = warnings, complete_only = TRUE) for the messages. 
+
+ATTEMPT FAILED: Error in tar_make():
+  Failed to download 5 file(s):
+https://geoftp.ibge.gov.br/recortes_para_fins_estatisticos/malha_de_setores_censitarios/censo_2010/base_de_faces_de_logradouros_versao_2010/RR/14000270500.zip
+https://geoftp.ibge.gov.br/recortes_para_fins_estatisticos/malha_de_setores_censitarios/ 
+
+===== faces attempt 6 2026-12-15 17:07:03 =====
++ faces_links declared [2 branches]
+
++ faces_raw declared [54 branches]
+
++ faces_uf declared [54 branches]
+
+✖ faces_raw_bde9db045a5de577 errored
+
+✖ errored pipeline [2m 26.8s, 0 completed, 29 skipped]
+
+Warning messages:
+
+1: package 'targets' was built under R version 4.6.2 
+
+2: package 'tarchetypes' was built under R version 4.6.2 
+
+3: package 'arrow' was built under R version 4.6.2 
+
+ATTEMPT FAILED: Error in tar_make():
+  Failed to download 2 file(s):
+https://geoftp.ibge.gov.br/recortes_para_fins_estatisticos/malha_de_setores_censitarios/censo_2010/base_de_faces_de_logradouros_versao_2010/RR/14000500500.zip
+https://geoftp.ibge.gov.br/recortes_para_fins_estatisticos/malha_de_setores_censitarios/ 
+
+===== faces attempt 7 2026-12-15 17:11:10 =====
++ faces_links declared [2 branches]
+
++ faces_raw declared [54 branches]
+
++ faces_uf declared [54 branches]
+
+✖ faces_raw_bde9db045a5de577 errored
+
+✖ errored pipeline [2m 0.3s, 0 completed, 29 skipped]
+
+Warning messages:
+
+1: package 'targets' was built under R version 4.6.2 
+
+2: package 'tarchetypes' was built under R version 4.6.2 
+
+3: package 'arrow' was built under R version 4.6.2 
+
+ATTEMPT FAILED: Error in tar_make():
+  Failed to download 1 file(s):
+https://geoftp.ibge.gov.br/recortes_para_fins_estatisticos/malha_de_setores_censitarios/censo_2010/base_de_faces_de_logradouros_versao_2010/RR/14001000500.zip
+  See https://books.ropensci.org/targets/debugging.html 
+
+===== faces attempt 8 2026-12-15 17:14:40 =====
++ faces_links declared [2 branches]
+
++ faces_raw declared [54 branches]
+
++ faces_uf declared [54 branches]
+
+✖ faces_raw_fd079de1bd3ffc5a errored
+
+✖ errored pipeline [7m 37.6s, 12 completed, 29 skipped]
+
+Warning messages:
+
+1: package 'targets' was built under R version 4.6.2 
+
+2: package 'tarchetypes' was built under R version 4.6.2 
+
+3: package 'arrow' was built under R version 4.6.2 
+
+4: 1 targets produced warnings. Run targets::tar_meta(fields = warnings, complete_only = TRUE) for the messages. 
+
+ATTEMPT FAILED: Error in tar_make():
+  Failed to download 1 file(s):
+https://geoftp.ibge.gov.br/recortes_para_fins_estatisticos/malha_de_setores_censitarios/censo_2022/base_de_faces_de_logradouros_versao_2022_censo_demografico/shp/AL_faces_de_logradouros_2022_shp.zip
+  See https://books.ropensci.org/targets/debuggi 
+Time difference of 48.70696 mins
+
+OUTDATED (all targets):
++ faces_links declared [2 branches]
+
++ get_files_links declared [2 branches]
+
++ faces_raw declared [54 branches]
+
++ uf_zips declared [27 branches]
+
++ faces_uf declared [54 branches]
+
++ cleaned_cnefe declared [27 branches]
+
++ faces_out declared [2 branches]
+
++ cnefe_out declared [3 branches]
+
+Warning messages:
+
+1: package 'targets' was built under R version 4.6.2 
+
+2: package 'tarchetypes' was built under R version 4.6.2 
+
+3: package 'arrow' was built under R version 4.6.2 
+
+[1] "faces_out"        "faces_uf"         "faces_uf_by_year" "faces_raw"       
+
+WARNINGS:
+ [1] "1 zip(s) without a face layer in 2010 ES: 32001022800.zip"                                                                                                                                                                                                                                                   
+ [2] "2 zip(s) without a face layer in 2010 GO: 52122041500.zip, 52216012000.zip"                                                                                                                                                                                                                                  
+ [3] "2 zip(s) without a face layer in 2010 PE: 26108060900.zip, 26139092500.zip"                                                                                                                                                                                                                                  
+ [4] "3 zip(s) without a face layer in 2010 CE: 23023051000.zip, 23040041700.zip, 23115042000.zip"                                                                                                                                                                                                                 
+ [5] "9 zip(s) without a face layer in 2010 BA: 29065011000.zip, 29065012000.zip, 29065012500.zip, 29065013000.zip, 29065013500.zip, 29158091500.zip, 29192070500.zip, 29199260500.zip, 29307090500.zip"                                                                                                           
+ [6] "4 zip(s) without a face layer in 2010 RJ: 33009360500.zip, 33018760509.zip, 33024030500.zip, 33054062500.zip"                                                                                                                                                                                                
+ [7] "15 zip(s) without a face layer in 2010 PR: 41048085000.zip, 41072073000.zip, 41083041000.zip, 41094010700.zip, 41152001000.zip, 41152001500.zip, 41170571000.zip, 41170571500.zip, 41170573000.zip, 41221561000.zip, 41221562000.zip, 41221562500.zip, 41238572000.zip, 41238572500.zip, 41257042000.zip"    
+ [8] "3 zip(s) without a face layer in 2010 MG: 31189080500.zip, 31688041200.zip, 31701070508.zip"                                                                                                                                                                                                                 
+ [9] "1 zip(s) without a face layer in 2010 SP: 35173071000.zip"                                                                                                                                                                                                                                                   
+[10] "24 zip(s) without a face layer in 2010 RS: 43000342500.zip, 43000343500.zip, 43045071500.zip, 43045072000.zip, 43045072500.zip, 43066010507.zip, 43066010508.zip, 43066010509.zip, 43117182000.zip, 43117911500.zip, 43117912000.zip, 43117912500.zip, 43118093500.zip, 43141751500.zip, 43144076000.zip, 43"
+[11] "package 'arrow' was built under R version 4.6.2. package 'tarchetypes' was built under R version 4.6.2. package 'targets' was built under R version 4.6.2"                                                                                                                                                   
+[12] "package 'arrow' was built under R version 4.6.2. package 'tarchetypes' was built under R version 4.6.2. package 'targets' was built under R version 4.6.2"                                                                                                                                                   
+[13] "package 'arrow' was built under R version 4.6.2. package 'tarchetypes' was built under R version 4.6.2. package 'targets' was built under R version 4.6.2"                                                                                                                                                   
+[14] "package 'arrow' was built under R version 4.6.2. package 'tarchetypes' was built under R version 4.6.2. package 'targets' was built under R version 4.6.2"                                                                                                                                                   
+[15] "invalid direction letter, got: 26 44 42.9540 l"                                                                                                                                                                                                                                                              
+[16] "invalid direction letter, got: 8 34 6.1200 l. minutes or seconds not within 0/60 range, got: 04 92 328.2000. minutes or seconds not within 0/60 range, got: 04 92 328.2000"                                                                                                                                  
+[17] "14 zip(s) without a face layer in 2010 MS: 50002031000.zip, 50027048000.zip, 50032071500.zip, 50032072500.zip, 50032073000.zip, 50032073500.zip, 50037023500.zip, 50040071000.zip, 50044031500.zip, 50063094500.zip, 50075051000.zip, 50079011000.zip, 50083052000.zip, 50083052500.zip"                     
+[18] "7 zip(s) without a face layer in 2010 PA: 15002061500.zip, 15011051000.zip, 15031011000.zip, 15045051000.zip, 15059081000.zip, 15076071000.zip, 15076072000.zip"                                                                                                                                             
+[19] "10 zip(s) without a face layer in 2010 MT: 51005081000.zip, 51017042200.zip, 51033040900.zip, 51065051500.zip, 51077011000.zip, 51077012000.zip, 51077501000.zip, 51080551500.zip, 51080553000.zip, 51081051500.zip"                                                                                         
+[20] "1 zip(s) without a face layer in 2010 SC: 42042021000.zip"                                                                                                                                                                                                                                                   
